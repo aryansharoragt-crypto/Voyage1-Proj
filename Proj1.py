@@ -233,11 +233,20 @@ for i in range(len(weights)-1):
 print(f"\nMax Weight: {max}")
 print(f"Min Weight: {min}")
 
-stat1 = float(input("\nEnter match 1 runs: "))
-stat2 = float(input("Enter match 2 runs: "))
-stat3 = float(input("Enter match 3 runs: "))
-result = testing(stat1, stat2, stat3)
-print(result*100)
+
+while True:
+    try:
+        stat1 = float(input("\nEnter match 1 runs: "))
+        stat2 = float(input("Enter match 2 runs: "))
+        stat3 = float(input("Enter match 3 runs: "))
+        result = testing(stat1, stat2, stat3)
+        print(result*100)
+    except ValueError:
+        print("Please enter valid numbers.")
+    except KeyboardInterrupt:
+        print("\nExiting...")
+        break   
+
 
 
         
