@@ -2,6 +2,7 @@ import random
 import math
 import json
 import os
+import gradio as gr
 
 print("Voyage Proj 1")
 print("Mini LLM Project, Lock in Time")
@@ -231,22 +232,23 @@ def testing(word1, word2, word3):
         predicted_index = (predicted_index+1) % vocab_size
     return vocab[predicted_index]
 
-while True:
-    try:
-        prompt = input("\nEnter 3 known words to predict the next ones: ").strip()
-        generated_words = prompt.split()
-        if len(generated_words) < 3:
-            print("Please enter exactly 3 letters.")
-            continue
+def generate_text(prompt, word_count):
+    generated_words = prompt.strip().split()
+    if len(generated_words) < 3:
+        return "Please enter at least 3 knows words, like Aarush Mohanty plays"
 
-        for step in range(10):
-            next_char = testing(generated_words[-3], generated_words[-2], generated_words[-1])
-            generated_words.append(next_char)
+    for step in range(int(word_count)):
+        next_word = testing(generated_words[-3], generated_words[-2], generated_words[-1])
+        generated_words.append(next_word)
 
-        print(f"Output: {" ".join(generated_words)}")
-    except KeyboardInterrupt:
-        print("\nExiting...")
-        break   
+    return " ".join(generated_words)
+
+demo = gr.Interface(
+    fn = generate_text,
+    inputs = [
+        
+    ]
+)
 
 
 
