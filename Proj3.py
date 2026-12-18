@@ -245,10 +245,22 @@ def generate_text(prompt, word_count):
 
 demo = gr.Interface(
     fn = generate_text,
-    inputs = [
-        
+    inputs=[
+        gr.Textbox(label="Starting Prompt (3+ words only rn)", placeholder = "Aarush Mohanty plays"),
+        gr.Slider(minimum=1, maximum=25, value=10, step=1, label="Amount of words generated")
+    ],
+    outputs = gr.Textbox(label="Output"),
+    title = "Voyage 1 Proj: Mini LLM",
+    description = f"Trained on {len(words)} words {vocab_size} unique inputs using python.",
+    article = f"Known words: ({vocab_size} words)\n`" + "` . `".join(sorted(vocab)) + "`",
+    examples = [
+        ["Aarush Mohanty Plays", 10],
+        ["Vihaan hit 42", 8],
+        ["Kush scored 38", 8]
     ]
 )
+
+demo.launch()
 
 
 
