@@ -153,10 +153,165 @@
                 </div>
 
                 <div class="row">
-                    
+                    <label for = "count" style = "margin: 0;">Words to Generate: <span id = "count-val">10</span></label> 
                 </div>
+                <input id="count" type="range" min="1" max="25" value="10"/>
 
+                <button id="run-btn" type="button" disabled>Generate</button>
+            </section>
+            <section class = "card">
+                <label for="output">Output</label>
+                <textarea id="output" readonly placeholder="Generated text appears here..."></textarea>
+            </section>
+
+            <section class="card">
+                <label id="vocab-heading">Known Words Cheat Sheet</label>
+                <div class="vocab-list" id="vocab-list"></div>
             </section>
         </main>
+
+        <script>
+            let vocab = [];
+            let vocabSize = 0;
+            let w = {};
+
+            function sigmoid(x) {
+            return 1 / (1 + Math.exp(-x));
+            }
+
+            function testing(word1, word2, word3) {
+            const i1 = vocab.indexOf(word1);
+            const i2 = vocab.indexOf(word2);
+            const i3 = vocab.indexOf(word3);
+
+            const x = i1 !== -1 ? i1 / vocabSize : 0.0;
+            const y = i2 !== -1 ? i2 / vocabSize : 0.0;
+            const z = i3 !== -1 ? i3 / vocabSize : 0.0;
+
+            const w1_v = sigmoid(w.aw1 * x + w.aw2 * y + w.aw3 * z + w.ab);
+            const w2_v = sigmoid(w.bw1 * x + w.bw2 * y + w.bw3 * z + w.bb);
+            const w3_v = sigmoid(w.cw1 * x + w.cw2 * y + w.cw3 * z + w.cb);
+            const w4_v = sigmoid(w.dw1 * x + w.dw2 * y + w.dw3 * z + w.db);
+            const w5_v = sigmoid(w.ew1 * x + w.ew2 * y + w.ew3 * z + w.eb);
+            const w6_v = sigmoid(w.fw1 * x + w.fw2 * y + w.fw3 * z + w.fb);
+            const w7_v = sigmoid(w.gw1 * x + w.gw2 * y + w.gw3 * z + w.gb);
+            const w8_v = sigmoid(w.hw1 * x + w.hw2 * y + w.hw3 * z + w.hb);
+
+            const m1_v = sigmoid(w.m1w1 * w1_v + w.m1w2 * w2_v + w.m1w3 * w3_v + w.m1w4 * w4_v + w.m1b);
+            const m2_v = sigmoid(w.m2w1 * w5_v + w.m2w2 * w6_v + w.m2w3 * w7_v + w.m2w4 * w8_v + w.m2b);
+
+            const guess = sigmoid(w.bbw1 * m1_v + w.bbw2 * m2_v + w.bbb);
+
+            const jitter = (Math.random() * 0.08) - 0.04;
+            let predictedIndex = Math.round((guess + jitter) * vocabSize);
+            predictedIndex = Math.max(0, Math.min(vocabSize - 1, predictedIndex));
+
+            if (vocab[predictedIndex] === word3) {
+                predictedIndex = (predictedIndex + 1) % vocabSize;
+            }
+
+            return vocab[predictedIndex];
+            }
+
+            function generateText() {
+            const prompt = document.getElementById("prompt").value.trim();
+            const wordCount = parseInt(document.getElementById("count").value, 10);
+            const outputEl = document.getElementById("output");
+            const generatedWords = prompt ? prompt.split(/\s+/) : [];
+
+            if (generatedWords.length < 3) {
+                outputEl.value = "Please enter at least 3 known words, like Aarush Mohanty plays";
+                return;
+            }
+
+            for (let step = 0; step < wordCount; step++) {
+                const len = generatedWords.length;
+                const nextWord = testing(
+                generatedWords[len - 3],
+                generatedWords[len - 2],
+                generatedWords[len - 1]
+                );
+                generatedWords.push(nextWord);
+            }
+
+            outputEl.value = generatedWords.join(" ");
+            }
+
+            async function loadBrain() {
+            const statusEl = document.getElementById("status");
+            const runBtn = document.getElementById("run-btn");
+
+            try {
+                const res = await fetch("./brain.json");
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const saved = await res.json();
+
+                vocab = saved.vocab;
+                vocabSize = vocab.length;
+
+                const [
+                aw1, aw2, aw3, ab,
+                bw1, bw2, bw3, bb,
+                cw1, cw2, cw3, cb,
+                dw1, dw2, dw3, db,
+                ew1, ew2, ew3, eb,
+                fw1, fw2, fw3, fb,
+                gw1, gw2, gw3, gb,
+                hw1, hw2, hw3, hb,
+                m1w1, m1w2, m1w3, m1w4,
+                m2w1, m2w2, m2w3, m2w4,
+                m1b, m2b,
+                bbw1, bbw2, bbb
+                ] = saved.weights;
+
+                w = {
+                aw1, aw2, aw3, ab,
+                bw1, bw2, bw3, bb,
+                cw1, cw2, cw3, cb,
+                dw1, dw2, dw3, db,
+                ew1, ew2, ew3, eb,
+                fw1, fw2, fw3, fb,
+                gw1, gw2, gw3, gb,
+                hw1, hw2, hw3, hb,
+                m1w1, m1w2, m1w3, m1w4,
+                m2w1, m2w2, m2w3, m2w4,
+                m1b, m2b,
+                bbw1, bbw2, bbb
+                };
+
+                statusEl.textContent = `Loaded ${vocabSize} unique tokens and 45 trained weights directly from brain.json.`;
+                document.getElementById("vocab-heading").textContent = `Known Words Cheat Sheet (${vocabSize} tokens)`;
+
+                const vocabContainer = document.getElementById("vocab-list");
+                for (const token of [...vocab].sort()) {
+                const span = document.createElement("span");
+                span.className = "token";
+                span.textContent = token;
+                vocabContainer.appendChild(span);
+                }
+
+                runBtn.disabled = false;
+            } catch (err) {
+                statusEl.textContent = `Could not load brain.json (${err.message}). Make sure index.html and brain.json sit in the same folder and are served over HTTP.`;
+            }
+            }
+
+            document.getElementById("count").addEventListener("input", (e) => {
+            document.getElementById("count-val").textContent = e.target.value;
+            });
+
+            document.getElementById("run-btn").addEventListener("click", generateText);
+
+            document.querySelectorAll(".chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                document.getElementById("prompt").value = chip.dataset.prompt;
+                document.getElementById("count").value = chip.dataset.count;
+                document.getElementById("count-val").textContent = chip.dataset.count;
+                generateText();
+            });
+            });
+
+            loadBrain();
+        </script>
     </body>
 </html>
