@@ -57,7 +57,7 @@
 
             input[type = "text"], textarea {
                 width: 100%;
-                padding: 0.65rem, 0.75rem;
+                padding: 0.65rem 0.75rem;
                 border-radius: 6px;
                 border: 1px solid var(--border);
                 background: var(--bg);
@@ -93,6 +93,19 @@
 
             button:hover { background: var(--accent-hover); }
             button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+            .secondary-btn {
+                margin-top: 0.65rem;
+                padding: 0.4rem 0.85rem;
+                font-size: 0.82rem;
+                background: var(--bg);
+                border: 1px solid var(--border);
+                color: var(--text);
+            }
+
+            .secondary-btn:hover {
+                background: #222634;
+            }
 
             .examples {
                 display: flex;
@@ -135,6 +148,11 @@
                 border: 1px solid var(--border);
                 border-radius: 4px;
             }
+
+            .token:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
         </style>
     </head>
     <body>
@@ -162,6 +180,7 @@
             <section class = "card">
                 <label for="output">Output</label>
                 <textarea id="output" readonly placeholder="Generated text appears here..."></textarea>
+                <button id="copy-btn" class="secondary-btn" type="button">Copy Output</button>
             </section>
 
             <section class="card">
@@ -287,6 +306,11 @@
                 const span = document.createElement("span");
                 span.className = "token";
                 span.textContent = token;
+                span.addEventListener("click", () => {
+                    const promptEl = document.getElementById("prompt");
+                    const current = promptEl.value.trim();
+                    promptEl.value = current ? `${current} ${token}` : token;
+                });
                 vocabContainer.appendChild(span);
                 }
 
@@ -309,6 +333,23 @@
                 document.getElementById("count-val").textContent = chip.dataset.count;
                 generateText();
             });
+            });
+
+            document.getElementById("copy-btn").addEventListener("click", async (e) => {
+                const text = document.getElementById("output").value;
+                if (!text) return;
+                await navigator.clipboard.writeText(text);
+                e.target.textContext = "Copied!";
+                setTimeout(() => {
+                    e.target.textContent = "Copy Output";
+
+                }, 1200);
+            });
+
+            document.getElementById("prompt").addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && !document.getElementById("run-btn").disabled) {
+                    generateText();
+                }
             });
 
             loadBrain();
