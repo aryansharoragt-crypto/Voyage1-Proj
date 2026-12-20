@@ -37,3 +37,11 @@ Example Prompts:
 2. Vihaan hit 42
 3. Kush scored 38
 
+AI Help:
+
+I used Gemini for this project to learn how to save my weights in a JSON file because the previous file structure I was using was not supported (.txt files). I also used Gemini to help me debug whenever I could not find missing or invalid arguments, such as when one of my workers weights was being assigned the wrong values causing outputs to always come out jumbled.
+
+Screenshot:
+<img width="1618" height="1028" alt="Screenshot 2026-12-19 230204" src="https://github.com/user-attachments/assets/285ac781-faf7-46c2-a6ba-e223875eee22" />
+
+
